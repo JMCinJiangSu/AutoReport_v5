@@ -14805,6 +14805,9 @@ def fdzs_mp_cnv_stran(var):
 				return "扩增"
 			elif float(var['cn_mean']) >= 5 and float(var['cn_mean']) < 15:
 				return "拷贝数增加"
+			# 防止小于5的情况输出了
+			else:
+				return "拷贝数增加"
 jinja2.filters.FILTERS["fdzs_mp_cnv_stran"] = fdzs_mp_cnv_stran
 
 # 复旦中山MP检测小结处也要修改CNV描述

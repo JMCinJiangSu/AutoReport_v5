@@ -94,9 +94,9 @@ def get_data(json_name, outfile, config, report_template, outjson, image):
 			data = xajdy_brcav1_bhd.MergeReport_main(jsonDict["merge_order"]["cnv"]["sample_id_list"], outfile)
 		if set(merge_product) == set(["BRCA1/BRCA2（全血）", "HRD Complete（组织）"]) and merge_sample_info["company"] in ["山东大学齐鲁医院"]:
 			data = sdql_hrd_gbrca.MergeReport_main(jsonDict["merge_order"]["cnv"]["sample_id_list"], outfile)
-		# 假设的项目名称
-		if set(merge_product) == set(["MRD(WES)"]) and merge_sample_info["company"] in ["复旦大学附属中山医院"]:
-			data = fdzs_mrd.get_data(jsonDict, outfile)
+		
+		if set(merge_product) == set(["MRD(WES)", "WES（组织）"]) and merge_sample_info["company"] in ["复旦大学附属中山医院"]:
+			data = fdzs_mrd.get_data(jsonDict, outfile, report_name, config)
 
 		report_name_judge_merge = report_name
 
@@ -698,7 +698,14 @@ def get_data(json_name, outfile, config, report_template, outjson, image):
 		# 2025.09.29-基础模板不兼容多产品出一份报告，这边为通用的
 		if not ("merge_order" in jsonDict.keys() and jsonDict["merge_order"] and len(jsonDict["merge_order"]["cnv"]["sample_id_list"]) >= 2 and report_name_judge_merge):
 			data["subdoc"] = baseTemplate.BaseReport(data, tpl, merge_template, report_template, json_name, outfile)
+		# 2026.12.02-模板“历次检测结果记录”表采集日期取 receive_date，用采血日期补齐
+		fdzs_mrd.apply_mrd_date_alias(data)
 		tpl.render(data)
+		# 2026.12.02-复旦中山 MRD(WES)：按血检次数动态生成“肿瘤组织及ctDNA变异检测结果汇总”表
+		if not data.get("mrd_snv") and (jsonDict.get("merge_order") or {}).get("snv"):
+			data["mrd_snv"] = fdzs_mrd.process_merge_order(jsonDict, outfile)
+		if data.get("mrd_snv"):
+			fdzs_mrd.fill_snv_table(tpl, data["mrd_snv"])
 		tpl.save(outfile+"/"+json_name+".docx")
 		print ("报告填充完成！", datetime.datetime.now())
 		

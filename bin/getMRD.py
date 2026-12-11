@@ -12,8 +12,9 @@ def getMRD(jsonDict):
 	mrd_list = copy.deepcopy(jsonDict["mrd"]) if "mrd" in jsonDict.keys() and jsonDict["mrd"] else []
 	for i in mrd_list:
 		i["ctdna_conc"] = decimal_float(i["ctdna_conc"])
-		i["receive_date"] = re.split(" ", i["receive_date"])[0] if i["receive_date"] else ""
-	mrd_list = sorted(mrd_list, key = lambda i : i["receive_date"])
+		#i["receive_date"] = re.split(" ", i["receive_date"])[0] if i["receive_date"] else ""
+		i["blood_collection_date"] = re.split(" ", i["blood_collection_date"])[0] if i["blood_collection_date"] else ""
+	mrd_list = sorted(mrd_list, key = lambda i : i["blood_collection_date"])
 
 	mrd_last = mrd_list[-1] if mrd_list else []
 	mrd = {
